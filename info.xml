@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon version="0.2">
+	<title xml:lang="ko">MH 관리자 메모판</title>
+	<title xml:lang="en">MH Admin Memo Panel</title>
+	<description xml:lang="ko">모든 게시판(스케치북, 기본 스킨, mh_viewer 등)의 글 읽기 화면에서 애드온 설정으로 허용한 사람이 본문 드래그 메모·게시글 반영·되돌리기·백업·게시판 공통 노트를 쓸 수 있게 해 주는 애드온입니다. </description>
+	<description xml:lang="en">Adds a memo panel (body drag memo, apply to post, undo, backup, board-wide notes) on the article view of every board skin, for the roles allowed in the addon settings (top admin, board admin, post author — default: top admin + board admin). Memos are stored in files/vrs_memo/ shared with the mh_viewer skin. The target boards are chosen with the standard module checkboxes at the bottom of this settings screen (none checked = all boards). Install to ./addons/mh_memo.</description>
+	<version>1.0.0</version>
+	<date>2026-12-24</date>
+	<author email_address="80san@moonhouse.co.kr" link="https://moonhouse.co.kr/">
+		<name xml:lang="ko">80san</name>
+		<name xml:lang="en">80san</name>
+	</author>
+	<license>LGPL v2</license>
+
+	<extra_vars>
+		<var name="allow_roles" type="select" default="admin,board_admin">
+			<title xml:lang="ko">사용 권한 (최고관리자·게시판 관리자·글 작성자)</title>
+			<title xml:lang="en">Allowed roles (top admin, board admin, author)</title>
+			<description xml:lang="ko">메모판을 쓸 수 있는 사람을 고릅니다. 최고관리자(admin)·게시판 관리자(board_admin)·글 작성자(author, 본인 글만) 중 원하는 조합을 고르세요.</description>
+			<description xml:lang="en">Who may use the memo panel: any combination of top admin (admin), board admin (board_admin) and the post author (author, own posts only). Default: admin + board_admin. Author-only cannot use board-wide notes or purge all backups. Rhymix 2.1 addon settings only render text/textarea/select, so the roles are offered as a combination list stored comma-separated (e.g. admin,board_admin).</description>
+			<options value="admin,board_admin">
+				<title xml:lang="ko">최고관리자 + 게시판 관리자 (기본)</title>
+				<title xml:lang="en">Top admin + board admin (default)</title>
+			</options>
+			<options value="admin,board_admin,author">
+				<title xml:lang="ko">최고관리자 + 게시판 관리자 + 글 작성자 (본인 글만)</title>
+				<title xml:lang="en">Top admin + board admin + author (own posts)</title>
+			</options>
+			<options value="admin,author">
+				<title xml:lang="ko">최고관리자 + 글 작성자 (본인 글만)</title>
+				<title xml:lang="en">Top admin + author (own posts)</title>
+			</options>
+			<options value="board_admin,author">
+				<title xml:lang="ko">게시판 관리자 + 글 작성자 (본인 글만)</title>
+				<title xml:lang="en">Board admin + author (own posts)</title>
+			</options>
+			<options value="admin">
+				<title xml:lang="ko">최고관리자만</title>
+				<title xml:lang="en">Top admin only</title>
+			</options>
+			<options value="board_admin">
+				<title xml:lang="ko">게시판 관리자만</title>
+				<title xml:lang="en">Board admin only</title>
+			</options>
+			<options value="author">
+				<title xml:lang="ko">글 작성자만 (본인 글만, 노트 제외)</title>
+				<title xml:lang="en">Author only (own posts, no notes)</title>
+			</options>
+		</var>
+		<var name="btn_position" type="select">
+			<title xml:lang="ko">플로팅 [메모] 버튼 위치</title>
+			<title xml:lang="en">Floating [Memo] button position</title>
+			<description xml:lang="ko">글 읽기 화면에 띄우는 [메모] 버튼의 자리입니다. 패널은 넓은 화면에서 오른쪽 위(버튼과 겹치지 않는 자리)에, 좁은 화면에서는 아래 시트로 열립니다.</description>
+			<description xml:lang="en">Where the floating Memo button sits on the article view.</description>
+			<options value="br">
+				<title xml:lang="ko">우측 하단 (기본)</title>
+				<title xml:lang="en">Bottom right (default)</title>
+			</options>
+			<options value="tr">
+				<title xml:lang="ko">우측 상단</title>
+				<title xml:lang="en">Top right</title>
+			</options>
+			<options value="bl">
+				<title xml:lang="ko">좌측 하단</title>
+				<title xml:lang="en">Bottom left</title>
+			</options>
+		</var>
+		<var name="skip_mh_viewer" type="select">
+			<title xml:lang="ko">mh_viewer 스킨에서는 애드온 건너뛰기</title>
+			<title xml:lang="en">Skip addon on the mh_viewer skin</title>
+			<description xml:lang="ko">mh_viewer 스킨은 자체 메모판(상단 바 [메모] 버튼)을 가지고 있어, 기본값(Y)에서는 중복으로 뜨지 않도록 애드온을 실행하지 않습니다. mh_viewer 에서도 애드온 메모판을 따로 쓰고 싶을 때만 N 을 고릅니다.</description>
+			<description xml:lang="en">The mh_viewer skin already has its own memo panel. Y (default) skips the addon there to avoid duplicates.</description>
+			<options value="Y">
+				<title xml:lang="ko">건너뜀 (기본 — mh_viewer 자체 메모판 사용)</title>
+				<title xml:lang="en">Skip (default — use mh_viewer's own panel)</title>
+			</options>
+			<options value="N">
+				<title xml:lang="ko">건너뛰지 않음 (mh_viewer 에서도 애드온 표시)</title>
+				<title xml:lang="en">Do not skip (show addon on mh_viewer too)</title>
+			</options>
+		</var>
+		<var name="auto_delete_applied" type="select">
+			<title xml:lang="ko">반영한 메모 자동 삭제 기본값</title>
+			<title xml:lang="en">Default for auto-delete applied memos</title>
+			<description xml:lang="ko">[게시글에 반영]으로 모두 반영된 메모를 메모판에서 자동으로 지울지 정합니다. 이 값이 처음 값이고, 메모판 아래 체크박스로 언제든 바꿀 수 있습니다(바꾼 값은 그 브라우저에 기억).</description>
+			<description xml:lang="en">Initial value of the auto-delete checkbox in the memo panel. Can be changed there and is remembered per browser.</description>
+			<options value="Y">
+				<title xml:lang="ko">자동 삭제함 (기본)</title>
+				<title xml:lang="en">Auto-delete (default)</title>
+			</options>
+			<options value="N">
+				<title xml:lang="ko">남겨 둠</title>
+				<title xml:lang="en">Keep</title>
+			</options>
+		</var>
+	</extra_vars>
+</addon>

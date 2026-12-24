@@ -1,0 +1,676 @@
+/* ==========================================================================
+   MH 관리자 메모판 (mh_memo) 애드온 — 패널·플로팅 버튼·드래그 버튼·토스트 스타일 (v1.0.0)
+   · 모든 게시판 스킨에서 쓸 수 있도록 mhm-* 클래스·#mhm-root 안으로 가둔다 (mh_viewer 의 vrs-* 와 겹치지 않음)
+   · 넓은 화면(>= 1100px): 화면 오른쪽에 붙는 패널 / 좁은 화면(< 1100px): 아래에서 올라오는 시트
+   · 색은 --mhm-* 변수(라이트 기본)로 두고, 다크모드에서 값만 바꾼다
+     (body.color_scheme_dark · :root[color-theme='dark'] · html.vrs-dark · prefers-color-scheme)
+   · 아이콘은 인라인 SVG 스프라이트(#mhm-i-*)만 쓴다(이미지 파일 없음)
+   ========================================================================== */
+
+/* ==========================================================================
+   기본 테마 변수 · 버튼 기본 · 플로팅 [메모] 버튼 (모두 #mhm-root 안에서만 적용)
+   ========================================================================== */
+.mhm-root {
+	--l-surface: #ffffff;
+	--l-surface-2: #f6f2e9;
+	--l-ink: #221f1a;
+	--l-ink-2: #57503f;
+	--l-ink-3: #8b8375;
+	--l-line: #e4dccd;
+	--l-line-2: #efe9dc;
+	--l-accent: var(--oday_fontHoverColor, #b06a34);
+	--l-accent-soft: rgba(176, 106, 52, .10);
+	--l-accent-ink: #ffffff;
+	--l-lock: #9a3f6b;
+	--l-shadow-lg: 0 2px 6px rgba(60, 45, 25, .07), 0 18px 48px rgba(60, 45, 25, .10);
+
+	--d-surface: #1e1d23;
+	--d-surface-2: #26252c;
+	--d-ink: #e8e3d9;
+	--d-ink-2: #bdb6a8;
+	--d-ink-3: #8d8679;
+	--d-line: #34323b;
+	--d-line-2: #2b2a32;
+	--d-accent: var(--oday_fontHoverColor, #e0a06a);
+	--d-accent-soft: rgba(224, 160, 106, .14);
+	--d-accent-ink: #1c1610;
+	--d-lock: #e08bb4;
+	--d-shadow-lg: 0 2px 8px rgba(0, 0, 0, .45), 0 18px 48px rgba(0, 0, 0, .45);
+
+	--mhm-surface: var(--l-surface);
+	--mhm-surface-2: var(--l-surface-2);
+	--mhm-ink: var(--l-ink);
+	--mhm-ink-2: var(--l-ink-2);
+	--mhm-ink-3: var(--l-ink-3);
+	--mhm-line: var(--l-line);
+	--mhm-line-2: var(--l-line-2);
+	--mhm-accent: var(--l-accent);
+	--mhm-accent-soft: var(--l-accent-soft);
+	--mhm-accent-ink: var(--l-accent-ink);
+	--mhm-lock: var(--l-lock);
+	--mhm-shadow-lg: var(--l-shadow-lg);
+	--mhm-memo-top: 12px;
+	--mhm-ui-font: "NanumSquareNeo", "Noto Sans KR", "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+	--mhm-read-font: "Noto Serif KR", "Nanum Myeongjo", "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", serif;
+	font-family: var(--mhm-ui-font);
+	color: var(--mhm-ink);
+	-webkit-text-size-adjust: 100%;
+}
+.mhm-root *, .mhm-root *::before, .mhm-root *::after { box-sizing: border-box; }
+.mhm-root .mhm-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* 다크모드 — 라이믹스 코어(body.color_scheme_dark)·Oday_horizon(:root[color-theme='dark'])·mh_viewer(html.vrs-dark)·기기 설정 */
+body.color_scheme_dark .mhm-root,
+.color_scheme_dark .mhm-root,
+body.mhj-dark .mhm-root,
+:root[color-theme='dark'] .mhm-root,
+:root.vrs-dark .mhm-root {
+	--mhm-surface: var(--d-surface);
+	--mhm-surface-2: var(--d-surface-2);
+	--mhm-ink: var(--d-ink);
+	--mhm-ink-2: var(--d-ink-2);
+	--mhm-ink-3: var(--d-ink-3);
+	--mhm-line: var(--d-line);
+	--mhm-line-2: var(--d-line-2);
+	--mhm-accent: var(--d-accent);
+	--mhm-accent-soft: var(--d-accent-soft);
+	--mhm-accent-ink: var(--d-accent-ink);
+	--mhm-lock: var(--d-lock);
+	--mhm-shadow-lg: var(--d-shadow-lg);
+	color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([color-theme='light']):not(.vrs-light) body:not(.color_scheme_light):not(.mhj-light) .mhm-root {
+		--mhm-surface: var(--d-surface);
+		--mhm-surface-2: var(--d-surface-2);
+		--mhm-ink: var(--d-ink);
+		--mhm-ink-2: var(--d-ink-2);
+		--mhm-ink-3: var(--d-ink-3);
+		--mhm-line: var(--d-line);
+		--mhm-line-2: var(--d-line-2);
+		--mhm-accent: var(--d-accent);
+		--mhm-accent-soft: var(--d-accent-soft);
+		--mhm-accent-ink: var(--d-accent-ink);
+		--mhm-lock: var(--d-lock);
+		--mhm-shadow-lg: var(--d-shadow-lg);
+		color-scheme: dark;
+	}
+}
+
+.mhm-root button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.mhm-root svg { display: block; flex: 0 0 auto; }
+
+/* 버튼 (mh_viewer 의 .vrs-btn 을 mhm-btn 으로 옮김) */
+.mhm-root .mhm-btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+	height: 34px; padding: 0 12px; border-radius: 9px;
+	border: 1px solid var(--mhm-line);
+	background: var(--mhm-surface);
+	color: var(--mhm-ink-2);
+	font-family: var(--mhm-ui-font); font-size: 13px; font-weight: 600; line-height: 1;
+	white-space: nowrap;
+	transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.mhm-root .mhm-btn[hidden] { display: none; }
+.mhm-root .mhm-btn:hover { color: var(--mhm-ink); border-color: var(--mhm-ink-3); background: var(--mhm-surface-2); }
+.mhm-root .mhm-btn:active { transform: translateY(1px); }
+.mhm-root .mhm-btn[aria-pressed='true'] { color: var(--mhm-accent); border-color: var(--mhm-accent); background: var(--mhm-accent-soft); }
+.mhm-root .mhm-btn.mhm-btn-sm { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 12px; gap: 4px; }
+.mhm-root .mhm-btn.mhm-btn-i { width: 34px; padding: 0; justify-content: center; }
+.mhm-root .mhm-btn.mhm-btn-sm.mhm-btn-i { width: 28px; }
+.mhm-root .mhm-btn.mhm-btn-accent { color: #fff; background: var(--mhm-accent); border-color: var(--mhm-accent); }
+.mhm-root .mhm-btn.mhm-btn-accent:hover { color: #fff; filter: brightness(1.06); }
+.mhm-root .mhm-btn.mhm-btn-quiet { border-color: transparent; background: transparent; }
+
+/* 플로팅 [메모] 버튼 — skin HTML 수정 없이 js/memo.js 가 #mhm-root 안에 주입한다 */
+.mhm-root .mhm-fab {
+	position: fixed;
+	z-index: 2150;
+	display: inline-flex; align-items: center; gap: 6px;
+	height: 44px; padding: 0 16px;
+	border: 1px solid color-mix(in srgb, var(--mhm-accent) 45%, var(--mhm-line));
+	border-radius: 999px;
+	background: var(--mhm-surface);
+	color: var(--mhm-accent);
+	font-family: var(--mhm-ui-font); font-size: 13.5px; font-weight: 800; line-height: 1;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, .16), 0 8px 22px rgba(0, 0, 0, .18);
+	cursor: pointer; white-space: nowrap; outline: none;
+	transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.mhm-root .mhm-fab:hover { background: var(--mhm-accent-soft); }
+.mhm-root .mhm-fab:active { transform: translateY(1px); }
+.mhm-root .mhm-fab:focus-visible { outline: 3px solid var(--mhm-accent); outline-offset: 2px; }
+.mhm-root .mhm-fab[aria-expanded='true'] {
+	color: var(--mhm-accent-ink); background: var(--mhm-accent); border-color: var(--mhm-accent);
+}
+.mhm-root .mhm-fab.mhm-pos-br { right: 16px; bottom: var(--mhm-fab-br-bottom, calc(18px + env(safe-area-inset-bottom, 0px))); }
+.mhm-root .mhm-fab.mhm-pos-tr { right: 16px; top: 16px; }
+.mhm-root .mhm-fab.mhm-pos-bl { left: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 720px) {
+	.mhm-root .mhm-fab { height: 46px; padding: 0 16px; font-size: 14px; }
+}
+
+
+
+/* 패널 */
+.mhm-memo {
+	position: fixed;
+	top: var(--mhm-memo-top, 12px);
+	right: 14px;
+	/* 자동 스크롤 퀵메뉴(.vrs-as, 2100) 위, 서랍(2200)·PWA 안내(2300)·최근 읽은 글(2400) 아래 */
+	z-index: 2160;
+	display: flex; flex-direction: column;
+	width: 320px;
+	max-width: calc(100vw - 20px);
+	max-height: calc(100vh - var(--mhm-memo-top, 12px) - 14px);
+	max-height: calc(100dvh - var(--mhm-memo-top, 12px) - 14px);
+	border-radius: 16px;
+	border: 1px solid var(--mhm-line);
+	background: var(--mhm-surface);
+	color: var(--mhm-ink);
+	box-shadow: var(--mhm-shadow-lg);
+	font-family: var(--mhm-ui-font);
+	font-size: 13px;
+	line-height: 1.5;
+	text-align: left;
+	overflow: hidden;
+}
+.mhm-memo[hidden] { display: none; }
+
+.mhm-memo-hd {
+	display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+	padding: 9px 8px 8px 12px;
+	background: var(--mhm-surface-2);
+	border-bottom: 1px solid var(--mhm-line-2);
+}
+.mhm-memo-ic {
+	display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+	width: 26px; height: 26px; border-radius: 8px;
+	background: var(--mhm-accent-soft); color: var(--mhm-accent);
+}
+.mhm-memo-t { font-size: .95rem; font-weight: 700; white-space: nowrap; }
+.mhm-memo-cnt { margin-left: auto; font-size: 12px; color: var(--mhm-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mhm-root .mhm-btn.mhm-memo-x { width: 30px; height: 30px; flex: 0 0 auto; }
+
+.mhm-memo-tools {
+	display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--mhm-line-2);
+}
+.mhm-root .mhm-btn.mhm-memo-add {
+	height: 30px; flex: 0 0 auto; font-weight: 700;
+	color: var(--mhm-accent); border-color: color-mix(in srgb, var(--mhm-accent) 45%, var(--mhm-line));
+	background: var(--mhm-accent-soft);
+}
+.mhm-memo-add-tx { white-space: nowrap; }
+.mhm-memo-st {
+	margin-left: auto; min-width: 0; font-size: 12px; color: var(--mhm-ink-3);
+	text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mhm-memo-st.is-save { color: var(--mhm-ink-2); }
+.mhm-memo-st.is-ok { color: var(--mhm-ink-3); }
+.mhm-memo-st.is-err { color: var(--mhm-lock); }
+
+.mhm-memo-list {
+	flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+	padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.mhm-memo-list:empty { display: none; }
+.mhm-memo-empty {
+	margin: 0; padding: 8px 14px 18px; font-size: 12.5px; color: var(--mhm-ink-3);
+	line-height: 1.65; word-break: keep-all;
+}
+.mhm-memo-empty[hidden] { display: none; }
+
+.mhm-memo-it {
+	flex: 0 0 auto; min-width: 0;
+	padding: 8px 8px 5px;
+	border: 1px solid var(--mhm-line-2);
+	border-radius: 12px;
+	background: var(--mhm-surface-2);
+}
+/* 카드 상단 바: 위치 배지 + 삭제(×) */
+.mhm-memo-it-hd { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 4px; }
+.mhm-memo-loc {
+	display: flex; align-items: flex-start; gap: 4px; flex: 1 1 auto; min-width: 0;
+	margin: 2px 0 0; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+	color: var(--mhm-accent); word-break: keep-all; overflow-wrap: anywhere;
+}
+.mhm-memo-loc svg { display: block; flex: 0 0 auto; margin-top: 2px; }
+.mhm-memo-loc.is-empty { color: var(--mhm-ink-3); font-weight: 500; }
+.mhm-root .mhm-memo-act.mhm-memo-del {
+	width: 24px; height: 24px; padding: 0; flex: 0 0 auto; justify-content: center;
+	margin: -2px -2px 0 0;
+}
+.mhm-memo-lb {
+	display: block; margin: 6px 2px 3px; font-size: 11px; font-weight: 700; line-height: 1.2;
+	letter-spacing: .02em; color: var(--mhm-ink-3);
+}
+.mhm-memo-it-hd + .mhm-memo-lb { margin-top: 0; }
+.mhm-root .mhm-memo-ta {
+	display: block; width: 100%; min-height: 2.9em; max-height: 42vh; margin: 0;
+	padding: 6px 8px;
+	border: 1px solid var(--mhm-line-2); border-radius: 8px;
+	background: var(--mhm-surface); color: var(--mhm-ink);
+	font-family: var(--mhm-read-font); font-size: 13.5px; line-height: 1.65; letter-spacing: 0;
+	resize: none; overflow-y: auto;
+}
+.mhm-root .mhm-memo-ta.mhm-memo-orig { color: var(--mhm-ink-2); font-size: 13px; max-height: 9.5em; }
+.mhm-root .mhm-memo-ta.mhm-memo-edit { border-color: color-mix(in srgb, var(--mhm-accent) 30%, var(--mhm-line-2)); }
+.mhm-root .mhm-memo-ta::placeholder { color: var(--mhm-ink-3); opacity: .9; }
+.mhm-root .mhm-memo-ta:focus {
+	outline: 2px solid color-mix(in srgb, var(--mhm-accent) 45%, transparent); outline-offset: 1px;
+	border-color: var(--mhm-accent);
+}
+.mhm-memo-it-ft { display: flex; align-items: center; gap: 4px; margin: 4px 0 0; }
+.mhm-memo-it-tm {
+	margin-right: auto; min-width: 0; font-size: 11px; color: var(--mhm-ink-3);
+	font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mhm-root .mhm-memo-act {
+	display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 6px; flex: 0 0 auto;
+	border: 1px solid transparent; border-radius: 6px; background: transparent;
+	color: var(--mhm-ink-2); font-family: var(--mhm-ui-font); font-size: 11.5px; line-height: 1; cursor: pointer;
+}
+.mhm-root .mhm-memo-act:hover { color: var(--mhm-ink); background: var(--mhm-surface); border-color: var(--mhm-line); }
+.mhm-root .mhm-memo-act.is-del:hover { color: #c43d3d; }
+.mhm-root .mhm-memo-act svg { display: block; flex: 0 0 auto; }
+
+/* -------- 패널 하단: 게시글에 반영 (v0.2.34) -------- */
+.mhm-memo-ft {
+	flex: 0 0 auto;
+	padding: 8px 10px;
+	border-top: 1px solid var(--mhm-line-2);
+	background: var(--mhm-surface-2);
+}
+.mhm-root .mhm-btn.mhm-memo-applyb {
+	width: 100%; height: 34px; justify-content: center; font-weight: 700;
+	color: var(--mhm-accent);
+	border-color: color-mix(in srgb, var(--mhm-accent) 45%, var(--mhm-line));
+	background: var(--mhm-accent-soft);
+}
+.mhm-root .mhm-btn.mhm-memo-applyb:hover:not(:disabled) { filter: brightness(1.04); }
+.mhm-root .mhm-btn.mhm-memo-applyb:disabled { opacity: .45; cursor: default; }
+.mhm-root .mhm-btn.mhm-memo-applyb[hidden] { display: none; }
+.mhm-memo-applyb-tx { white-space: nowrap; }
+
+.mhm-memo-ap { display: flex; flex-direction: column; gap: 6px; }
+.mhm-memo-ap[hidden] { display: none; }
+.mhm-memo-ap-hd {
+	font-size: 11.5px; font-weight: 700; line-height: 1.3; color: var(--mhm-ink-3);
+	letter-spacing: .02em;
+}
+.mhm-memo-ap-list {
+	display: flex; flex-direction: column; gap: 3px; max-height: 9em;
+	overflow-y: auto; overscroll-behavior: contain;
+}
+.mhm-memo-ap-list:empty { display: none; }
+.mhm-memo-ap-row {
+	display: flex; flex-direction: column; gap: 2px; min-width: 0;
+	padding: 4px 6px; border-radius: 6px;
+	background: var(--mhm-surface); border: 1px solid var(--mhm-line-2);
+	font-size: 12px; line-height: 1.45;
+}
+.mhm-memo-ap-main { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.mhm-memo-ap-tx {
+	flex: 1 1 auto; min-width: 0; color: var(--mhm-ink-2);
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mhm-memo-ap-ct {
+	flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--mhm-accent);
+	white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.mhm-memo-ap-note {
+	margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--mhm-ink-3); word-break: keep-all;
+}
+.mhm-memo-ap-note[hidden] { display: none; }
+.mhm-memo-ap-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+.mhm-memo-ap-btns:empty { display: none; }
+.mhm-root .mhm-btn.mhm-memo-ap-go { flex: 1 1 100%; height: 32px; justify-content: center; font-weight: 700; }
+.mhm-root .mhm-btn.mhm-memo-ap-go:disabled { opacity: .55; cursor: default; }
+.mhm-root .mhm-btn.mhm-memo-ap-sub,
+.mhm-root .mhm-btn.mhm-memo-ap-cancel { flex: 1 1 auto; height: 30px; justify-content: center; }
+.mhm-memo-ft .mhm-btn[hidden] { display: none; }
+
+/* 복사로 메모판에 담겼을 때 잠깐 뜨는 안내 (본문 아래 가운데) */
+.mhm-memo-toast {
+	position: fixed; left: 50%; bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+	z-index: 2600; max-width: min(92vw, 460px);
+	padding: 11px 20px; border-radius: 999px;
+	background: var(--mhm-ink); color: var(--mhm-surface);
+	box-shadow: var(--mhm-shadow-lg);
+	font-family: var(--mhm-ui-font); font-size: .92rem; font-weight: 700; line-height: 1.4;
+	text-align: center; word-break: keep-all; pointer-events: none;
+	opacity: 0; visibility: hidden; transform: translate(-50%, 10px);
+	transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+.mhm-memo-toast.on {
+	opacity: 1; visibility: visible; transform: translate(-50%, 0);
+	transition: opacity .2s ease, transform .2s ease, visibility 0s;
+}
+@media (max-width: 480px) {
+	.mhm-memo-toast { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); padding: 10px 16px; font-size: .88rem; }
+}
+
+/* 본문에서 고른 문장을 담는 떠 있는 버튼 */
+/* v0.3.2: 선택 영역 글자 위에 묻히지 않게 — 본문·메모판(2160)보다 위(z 2700), 불투명 배경 + 테두리·그림자,
+   선택 영역 바깥(위/아래)에 뜨고 모바일에서는 손가락으로 누르기 좋게 46px 높이 */
+.mhm-memo-sel {
+	position: fixed; left: 0; top: 0; z-index: 2700;
+	max-width: calc(100vw - 12px);
+	pointer-events: auto;
+}
+.mhm-memo-sel[hidden] { display: none; }
+.mhm-root .mhm-memo-selb {
+	display: inline-flex; align-items: center; gap: 6px;
+	height: 42px; padding: 0 16px;
+	border-radius: 999px; border: 2px solid var(--mhm-surface);
+	background: var(--mhm-accent); color: var(--mhm-accent-ink);
+	font-family: var(--mhm-ui-font); font-size: 13.5px; font-weight: 800; line-height: 1;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, .28), 0 8px 22px rgba(0, 0, 0, .24);
+	cursor: pointer; white-space: nowrap;
+	outline: none;
+}
+.mhm-root .mhm-memo-selb:hover { filter: brightness(1.06); }
+.mhm-root .mhm-memo-selb:focus-visible { outline: 3px solid var(--mhm-accent); outline-offset: 2px; }
+.mhm-root .mhm-memo-selb svg { display: block; flex: 0 0 auto; width: 17px; height: 17px; }
+@media (max-width: 720px) {
+	.mhm-root .mhm-memo-selb { height: 46px; min-width: 44px; padding: 0 18px; font-size: 14px; gap: 7px; }
+	.mhm-root .mhm-memo-selb svg { width: 18px; height: 18px; }
+}
+
+/* 좁은 화면: 아래에서 올라오는 시트 */
+@media (max-width: 1099px) {
+	.mhm-memo {
+		top: auto; left: 0; right: 0; bottom: 0;
+		width: auto; max-width: none;
+		max-height: min(72vh, 560px);
+		max-height: min(72dvh, 560px);
+		border-radius: 16px 16px 0 0;
+		border-left: 0; border-right: 0; border-bottom: 0;
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+		animation: mhm-memo-up .18s ease-out;
+	}
+	.mhm-memo-list { padding: 8px 10px 12px; }
+	.mhm-root .mhm-memo-ta { max-height: 34vh; }
+}
+@keyframes mhm-memo-up {
+	from { transform: translateY(14px); opacity: .6; }
+	to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.mhm-memo { animation: none; }
+}
+
+/* ---- 백업 파일 관리 (v0.3.0) ---- */
+.mhm-memo-bk {
+	margin: 0 0 10px; padding: 10px 10px 8px;
+	border: 1px solid var(--mhm-line); border-radius: 10px;
+	background: var(--mhm-surface-2);
+}
+.mhm-memo-bk[hidden] { display: none; }
+.mhm-memo-bk-hd { display: flex; align-items: baseline; gap: 6px; margin: 0 0 6px; font-size: 13px; }
+.mhm-memo-bk-sum { color: var(--mhm-ink-3); font-size: 12px; }
+.mhm-memo-bk-list { max-height: 168px; overflow-y: auto; }
+.mhm-memo-bk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--mhm-line-2); font-size: 12.5px; }
+.mhm-memo-bk-row:last-child { border-bottom: 0; }
+.mhm-memo-bk-tx { color: var(--mhm-ink-2); }
+.mhm-memo-bk-empty { margin: 4px 0; color: var(--mhm-ink-3); font-size: 12.5px; }
+.mhm-memo-bk-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.mhm-memo-bk-btns .mhm-btn[hidden] { display: none; }
+.mhm-memo-bk-btns .mhm-btn:disabled { opacity: .45; cursor: default; }
+.mhm-memo-bk-note { margin: 8px 0 0; color: var(--mhm-ink-3); font-size: 11.5px; line-height: 1.5; }
+
+
+/* ---- v1.1.1: 지우기(빈칸 삭제) · 반영한 메모 자동 삭제 옵션 · 직전 되돌리기 · 일치 줄 번호 ---- */
+.mhm-memo-lbrow { display: flex; align-items: center; gap: 6px; margin: 6px 2px 3px; }
+.mhm-memo-lbrow .mhm-memo-lb { margin: 0; }
+.mhm-memo-dc {
+	display: inline-flex; align-items: center; gap: 3px; margin-left: auto;
+	font-size: 11px; line-height: 1.2; color: var(--mhm-ink-3); cursor: pointer; white-space: nowrap;
+}
+.mhm-memo-dc .mhm-memo-delchk { width: 13px; height: 13px; margin: 0; accent-color: var(--mhm-accent); }
+.mhm-memo-dc:has(.mhm-memo-delchk:checked) { color: var(--mhm-lock); font-weight: 700; }
+.mhm-root .mhm-memo-ta.mhm-memo-edit:disabled { opacity: .5; background: var(--mhm-surface-2); border-style: dashed; }
+
+.mhm-memo-opts { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; min-width: 0; }
+.mhm-memo-chk {
+	display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+	font-size: 11.5px; color: var(--mhm-ink-2); cursor: pointer; white-space: nowrap;
+}
+.mhm-memo-chk input { width: 14px; height: 14px; margin: 0; flex: 0 0 auto; accent-color: var(--mhm-accent); }
+.mhm-root .mhm-btn.mhm-memo-undo {
+	margin-left: auto; height: 26px; padding: 0 8px; flex: 0 0 auto;
+	font-size: 11.5px; white-space: nowrap;
+}
+.mhm-root .mhm-btn.mhm-memo-undo:disabled { opacity: .45; cursor: default; }
+
+.mhm-memo-ap-ln { font-size: 11px; line-height: 1.4; color: var(--mhm-ink-3); word-break: keep-all; overflow-wrap: anywhere; }
+.mhm-memo-ap-ln .is-cur { color: var(--mhm-accent); font-weight: 700; }
+
+.mhm-memo-bk-row .mhm-memo-bk-tx { flex: 1 1 auto; min-width: 0; }
+.mhm-memo-bk-btns { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.mhm-memo-bk-btns .mhm-btn { height: 24px; padding: 0 7px; font-size: 11.5px; }
+
+/* ---- v1.1.2: 게시판 공통 노트 (어느 회차를 열어도 같은 게시판 노트, 번호 no) ---- */
+.mhm-root .mhm-btn.mhm-memo-noteb { height: 30px; flex: 0 0 auto; font-weight: 700; }
+.mhm-root .mhm-btn.mhm-memo-noteb[aria-expanded='true'] {
+	color: var(--mhm-accent); border-color: var(--mhm-accent); background: var(--mhm-accent-soft);
+}
+.mhm-memo.is-notes .mhm-memo-cnt { display: none; }
+.mhm-memo-list[hidden], .mhm-memo-ft[hidden] { display: none !important; }
+.mhm-memo-notes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.mhm-memo-notes[hidden] { display: none; }
+.mhm-memo-notes-hd { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 8px 10px 4px; }
+.mhm-memo-notes-t { font-size: .92rem; font-weight: 700; white-space: nowrap; }
+.mhm-memo-notes-cnt { font-size: 12px; color: var(--mhm-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mhm-root .mhm-btn.mhm-memo-notes-add {
+	margin-left: auto; height: 28px; padding: 0 8px; flex: 0 0 auto; font-size: 12px; font-weight: 700;
+	color: var(--mhm-accent); border-color: color-mix(in srgb, var(--mhm-accent) 45%, var(--mhm-line));
+	background: var(--mhm-accent-soft);
+}
+.mhm-memo-notes-guide {
+	margin: 0; padding: 0 12px 8px; font-size: 11.5px; line-height: 1.5;
+	color: var(--mhm-ink-3); word-break: keep-all;
+}
+.mhm-memo-notes-list {
+	flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+	padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.mhm-memo-notes-list:empty { display: none; }
+.mhm-memo-notes-empty {
+	margin: 0; padding: 8px 14px 18px; font-size: 12.5px; color: var(--mhm-ink-3);
+	line-height: 1.65; word-break: keep-all;
+}
+.mhm-memo-notes-empty[hidden] { display: none; }
+.mhm-memo-notes-ft {
+	flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+	padding: 5px 12px; border-top: 1px solid var(--mhm-line-2); background: var(--mhm-surface-2);
+}
+.mhm-memo-notes-st {
+	min-width: 0; font-size: 11.5px; color: var(--mhm-ink-3); text-align: right;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mhm-memo-notes-st.is-save { color: var(--mhm-ink-2); }
+.mhm-memo-notes-st.is-ok { color: var(--mhm-ink-3); }
+.mhm-memo-notes-st.is-err { color: var(--mhm-lock); }
+
+.mhm-note-card {
+	flex: 0 0 auto; min-width: 0;
+	padding: 8px 8px 5px;
+	border: 1px solid var(--mhm-line-2);
+	border-radius: 12px;
+	background: var(--mhm-surface-2);
+}
+.mhm-note-hd { display: flex; align-items: center; gap: 6px; margin: 0 0 5px; }
+/* 번호 배지(#N) — 숫자는 직접 고칠 수 있는 작은 입력칸 */
+.mhm-note-no {
+	display: inline-flex; align-items: center; flex: 0 0 auto; height: 28px;
+	padding: 0 3px 0 7px; border-radius: 8px;
+	border: 1px solid color-mix(in srgb, var(--mhm-accent) 38%, var(--mhm-line));
+	background: var(--mhm-accent-soft); color: var(--mhm-accent);
+	font-family: var(--mhm-ui-font); font-size: 12.5px; font-weight: 800; line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+.mhm-note-no-hash { font-weight: 800; opacity: .8; margin-right: 1px; }
+.mhm-root .mhm-note-no-in {
+	width: 4.2em; height: 22px; padding: 0 1px; margin: 0;
+	border: 0; background: transparent; color: inherit;
+	font: inherit; font-weight: 800; text-align: center;
+	-moz-appearance: textfield; appearance: textfield;
+}
+.mhm-note-no-in::-webkit-outer-spin-button,
+.mhm-note-no-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.mhm-note-no-in:focus { outline: 2px solid color-mix(in srgb, var(--mhm-accent) 45%, transparent); outline-offset: 0; border-radius: 4px; }
+.mhm-root .mhm-note-title {
+	flex: 1 1 auto; min-width: 0; height: 28px; margin: 0; padding: 0 8px;
+	border: 1px solid var(--mhm-line-2); border-radius: 8px;
+	background: var(--mhm-surface); color: var(--mhm-ink);
+	font-family: var(--mhm-ui-font); font-size: 13px; font-weight: 700;
+}
+.mhm-root .mhm-note-title::placeholder { color: var(--mhm-ink-3); opacity: .9; font-weight: 400; }
+.mhm-root .mhm-note-body {
+	display: block; width: 100%; min-height: 4.8em; max-height: 42vh; margin: 0;
+	padding: 7px 8px;
+	border: 1px solid color-mix(in srgb, var(--mhm-accent) 30%, var(--mhm-line-2)); border-radius: 8px;
+	background: var(--mhm-surface); color: var(--mhm-ink);
+	font-family: var(--mhm-read-font); font-size: 13.5px; line-height: 1.65; letter-spacing: 0;
+	resize: none; overflow-y: auto;
+}
+.mhm-root .mhm-note-body::placeholder { color: var(--mhm-ink-3); opacity: .9; }
+.mhm-root .mhm-note-title:focus, .mhm-root .mhm-note-body:focus {
+	outline: 2px solid color-mix(in srgb, var(--mhm-accent) 45%, transparent); outline-offset: 1px;
+	border-color: var(--mhm-accent);
+}
+.mhm-note-ft { display: flex; align-items: center; gap: 4px; margin: 4px 0 0; }
+.mhm-note-time {
+	margin-right: auto; min-width: 0; font-size: 11px; color: var(--mhm-ink-3);
+	font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mhm-root .mhm-note-act {
+	display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 6px; flex: 0 0 auto;
+	border: 1px solid transparent; border-radius: 6px; background: transparent;
+	color: var(--mhm-ink-2); font-family: var(--mhm-ui-font); font-size: 11.5px; line-height: 1; cursor: pointer;
+}
+.mhm-root .mhm-note-act:hover { color: var(--mhm-ink); background: var(--mhm-surface); border-color: var(--mhm-line); }
+.mhm-root .mhm-note-act.is-del:hover { color: #c43d3d; }
+.mhm-root .mhm-note-act svg { display: block; flex: 0 0 auto; }
+@media (max-width: 1099px) {
+	.mhm-memo-notes-list { padding: 0 10px 12px; }
+	.mhm-root .mhm-note-body { max-height: 34vh; }
+}
+
+/* ---- 다른 레이아웃의 다크모드 !important 색 규칙 대비 ----
+   mh_justice 같은 레이아웃은 다크모드에서 body.mhj-dark div/span/p/button/input/textarea 의
+   배경·글자·테두리를 !important 로 통째로 덮는다(예: div 배경 transparent, button·input 배경 #444).
+   그 규칙이 #mhm-root 안까지 들어와도 패널의 테마 색(--mhm-*)을 그대로 지키도록,
+   더 높은 특이도(#mhm-root)와 !important 로 핵심 색만 다시 못박는다. */
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-hd,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-tools,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-ft {
+	background-color: var(--mhm-surface) !important;
+	border-color: var(--mhm-line) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-hd,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-ft,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-bk,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-card,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-notes-ft {
+	background-color: var(--mhm-surface-2) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-ic,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-no {
+	background-color: var(--mhm-accent-soft) !important;
+	color: var(--mhm-accent) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-it {
+	background-color: var(--mhm-surface-2) !important;
+	border-color: var(--mhm-line-2) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-ap-row {
+	background-color: var(--mhm-surface) !important;
+	border-color: var(--mhm-line-2) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-toast {
+	background-color: var(--mhm-ink) !important;
+	color: var(--mhm-surface) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-ta,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-title,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-body {
+	background-color: var(--mhm-surface) !important;
+	color: var(--mhm-ink) !important;
+	border-color: var(--mhm-line-2) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-ta.mhm-memo-edit,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-body {
+	border-color: color-mix(in srgb, var(--mhm-accent) 30%, var(--mhm-line-2)) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-no-in {
+	background-color: transparent !important;
+	color: inherit !important;
+	border-color: transparent !important;
+}
+
+/* 버튼 — 기본 다음에 변형 규칙을 둬서 변형이 이기게 한다 */
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-btn {
+	background-color: var(--mhm-surface) !important;
+	color: var(--mhm-ink-2) !important;
+	border-color: var(--mhm-line) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-act,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-note-act {
+	background-color: transparent !important;
+	color: var(--mhm-ink-2) !important;
+	border-color: transparent !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-fab {
+	background-color: var(--mhm-surface) !important;
+	color: var(--mhm-accent) !important;
+	border-color: color-mix(in srgb, var(--mhm-accent) 45%, var(--mhm-line)) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-selb {
+	background-color: var(--mhm-accent) !important;
+	color: var(--mhm-accent-ink) !important;
+	border-color: var(--mhm-surface) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-btn.mhm-btn-quiet {
+	background-color: transparent !important;
+	border-color: transparent !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-btn.mhm-btn-accent {
+	background-color: var(--mhm-accent) !important;
+	color: #fff !important;
+	border-color: var(--mhm-accent) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-add,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-applyb,
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-notes-add {
+	background-color: var(--mhm-accent-soft) !important;
+	color: var(--mhm-accent) !important;
+	border-color: color-mix(in srgb, var(--mhm-accent) 45%, var(--mhm-line)) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-memo-noteb[aria-expanded='true'] {
+	background-color: var(--mhm-accent-soft) !important;
+	color: var(--mhm-accent) !important;
+	border-color: var(--mhm-accent) !important;
+}
+body:is(.mhj-dark, .color_scheme_dark) #mhm-root .mhm-fab[aria-expanded='true'] {
+	background-color: var(--mhm-accent) !important;
+	color: var(--mhm-accent-ink) !important;
+	border-color: var(--mhm-accent) !important;
+}
+
+/* 우측 상단 버튼일 때는 패널을 버튼 아래로 내려 겹치지 않게 한다 (넓은 화면) */
+@media (min-width: 1100px) {
+	.mhm-root .mhm-fab.mhm-pos-tr + .mhm-memo {
+		top: 72px;
+		max-height: calc(100vh - 86px);
+		max-height: calc(100dvh - 86px);
+	}
+}
+
+@media print {
+	.mhm-root { display: none !important; }
+}
