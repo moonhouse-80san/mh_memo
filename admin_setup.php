@@ -17,6 +17,11 @@
  *    Context::get('mid') 가 빈 값(관리자 화면)일 때도 이 애드온을 실행하도록 mid_list 에 빈 값 표식이
  *    하나 들어 있어야 하는데, 이 화면에서 설정을 저장할 때 그 표식이 빠지지 않게 유지하는 역할이다.
  *    (mhm_target_allowed() 는 빈 값 표식을 무시하므로 게시판 대상 판정에는 영향이 없다.)
+ *  - 다만 라이믹스 2.1.45 코어(Context::_filterRequestVar)가 POST 배열의 빈 문자열을 걸러 내 저장하면
+ *    표식이 사라지고, 그러면 관리자 화면(mid 가 빈 값)에서 애드온이 실행되지 않아 이 UI 가 통째로
+ *    사라진다. 그래서 설정 저장 요청(procAddonAdminSetupAddon)의 before_module_init 에서
+ *    mhm_admin_schedule_marker_repair() 를 불러 저장이 끝난 뒤(shutdown) mhm_admin_repair_mid_marker() 로
+ *    표식을 다시 넣고 캐시를 다시 만든다.
  */
 
 if (!defined('RX_VERSION') && !defined('__XE__'))
@@ -144,4 +149,82 @@ JS;
 
 	$js = str_replace('__MIDS__', $mids_json, $js);
 	Context::addHtmlHeader('<style type="text/css">' . $css . '</style>' . "\n" . '<script type="text/javascript">' . $js . '</script>');
+}
+
+/**
+ * 설정 저장 요청(POST)의 before_module_init 에서 부른다 — 저장이 끝난 뒤(shutdown) 복구를 예약한다.
+ *
+ * @return void
+ */
+function mhm_admin_schedule_marker_repair()
+{
+	static $scheduled = false;
+	if ($scheduled)
+	{
+		return;
+	}
+	$scheduled = true;
+	register_shutdown_function('mhm_admin_repair_mid_marker');
+}
+
+/**
+ * 설정 저장 뒤 mid_list 에 빈 값 표식('')을 다시 넣고 애드온 캐시를 다시 만든다.
+ *  - 라이믹스 코어의 요청 필터가 POST 배열의 빈 문자열을 걷어 내기 때문에 필요하다.
+ *  - 저장된 대상(mid_list)이 비어 있으면 코어 의미대로 '모든 페이지에서 사용'이므로 표식을 넣지 않는다.
+ *
+ * @return void
+ */
+function mhm_admin_repair_mid_marker()
+{
+	try
+	{
+		if (!class_exists('DB', false))
+		{
+			return;
+		}
+		$oDB = DB::getInstance();
+		$row = $oDB->query('SELECT extra_vars FROM addons_site WHERE site_srl = 0 AND addon = ?', 'mh_memo')->fetch();
+		if (!$row)
+		{
+			return;
+		}
+		$ev = @unserialize($row->extra_vars);
+		if (!is_object($ev))
+		{
+			$ev = new stdClass();
+		}
+		$ml = (isset($ev->mid_list) && is_array($ev->mid_list)) ? $ev->mid_list : array();
+		$clean = array();
+		foreach ($ml as $m)
+		{
+			if (!is_scalar($m))
+			{
+				continue;
+			}
+			$m = (string)$m;
+			if ($m !== '' && !in_array($m, $clean, true))
+			{
+				$clean[] = $m;
+			}
+		}
+		if (!count($clean))
+		{
+			return; /* 대상 비어 있음 = 모든 페이지 (표식 불필요) */
+		}
+		$clean[] = '';
+		$ev->mid_list = $clean;
+
+		$ac = getController('addon');
+		$res = $ac->doSetup('mh_memo', $ev, 0, 'site');
+		if (!is_object($res) || !$res->toBool())
+		{
+			return;
+		}
+		$ac->makeCacheFile(0, 'pc', 'site');
+		$ac->makeCacheFile(0, 'mobile', 'site');
+	}
+	catch (Throwable $e)
+	{
+		/* 복구 실패는 사이트·저장에 영향 없음 */
+	}
 }

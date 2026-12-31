@@ -4,8 +4,8 @@
 	<title xml:lang="en">MH Admin Memo Panel</title>
 	<description xml:lang="ko">모든 게시판(스케치북, 기본 스킨, mh_viewer 등)의 글 읽기 화면에서 애드온 설정으로 허용한 사람이 본문 드래그 메모·게시글 반영·되돌리기·백업·게시판 공통 노트를 쓸 수 있게 해 주는 애드온입니다. </description>
 	<description xml:lang="en">Adds a memo panel (body drag memo, apply to post, undo, backup, board-wide notes) on the article view of every board skin, for the roles allowed in the addon settings (top admin, board admin, post author — default: top admin + board admin). Memos are stored in files/vrs_memo/ shared with the mh_viewer skin. The target boards are chosen with the standard module checkboxes at the bottom of this settings screen (none checked = all boards). Install to ./addons/mh_memo.</description>
-	<version>1.1.0</version>
-	<date>2026-12-28</date>
+	<version>1.2.0</version>
+	<date>2026-12-31</date>
 	<author email_address="80san@moonhouse.co.kr" link="https://moonhouse.co.kr/">
 		<name xml:lang="ko">80san</name>
 		<name xml:lang="en">80san</name>

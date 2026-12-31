@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MH 관리자 메모판 (mh_memo) 애드온 — 패널·플로팅 버튼·드래그 버튼·토스트 스타일 (v1.0.0)
+   MH 관리자 메모판 (mh_memo) 애드온 — 패널·플로팅 버튼·드래그 버튼·토스트 스타일 (v1.2.0)
    · 모든 게시판 스킨에서 쓸 수 있도록 mhm-* 클래스·#mhm-root 안으로 가둔다 (mh_viewer 의 vrs-* 와 겹치지 않음)
    · 넓은 화면(>= 1100px): 화면 오른쪽에 붙는 패널 / 좁은 화면(< 1100px): 아래에서 올라오는 시트
    · 색은 --mhm-* 변수(라이트 기본)로 두고, 다크모드에서 값만 바꾼다
@@ -383,6 +383,7 @@ body.mhj-dark .mhm-root,
 @media (max-width: 1099px) {
 	.mhm-memo {
 		top: auto; left: 0; right: 0; bottom: 0;
+		bottom: var(--mhm-memo-kb, 0px);
 		width: auto; max-width: none;
 		max-height: min(72vh, 560px);
 		max-height: min(72dvh, 560px);
@@ -391,8 +392,13 @@ body.mhj-dark .mhm-root,
 		padding-bottom: env(safe-area-inset-bottom, 0px);
 		animation: mhm-memo-up .18s ease-out;
 	}
-	.mhm-memo-list { padding: 8px 10px 12px; }
-	.mhm-root .mhm-memo-ta { max-height: 34vh; }
+	/* v1.3.1: 키보드가 올라오면 시트를 키보드 위로 올리고 높이를 보이는 영역 안에 맞춘다(js/memo.js syncViewport) */
+	html.mhm-memo-kb .mhm-memo {
+		max-height: calc(var(--mhm-memo-vv, 100dvh) - 8px);
+		padding-bottom: 0;
+	}
+	.mhm-memo-list { padding: 8px 10px calc(14px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: 14px; }
+	.mhm-root .mhm-memo-ta { max-height: min(34vh, 34dvh); }
 }
 @keyframes mhm-memo-up {
 	from { transform: translateY(14px); opacity: .6; }
@@ -423,7 +429,7 @@ body.mhj-dark .mhm-root,
 
 
 /* ---- v1.1.1: 지우기(빈칸 삭제) · 반영한 메모 자동 삭제 옵션 · 직전 되돌리기 · 일치 줄 번호 ---- */
-.mhm-memo-lbrow { display: flex; align-items: center; gap: 6px; margin: 6px 2px 3px; }
+.mhm-memo-lbrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; row-gap: 3px; margin: 6px 2px 3px; }
 .mhm-memo-lbrow .mhm-memo-lb { margin: 0; }
 .mhm-memo-dc {
 	display: inline-flex; align-items: center; gap: 3px; margin-left: auto;
@@ -431,6 +437,13 @@ body.mhj-dark .mhm-root,
 }
 .mhm-memo-dc .mhm-memo-delchk { width: 13px; height: 13px; margin: 0; accent-color: var(--mhm-accent); }
 .mhm-memo-dc:has(.mhm-memo-delchk:checked) { color: var(--mhm-lock); font-weight: 700; }
+/* v1.3.7: [같이 채우기] — 지우기 체크박스 오른쪽 나란히 (담글 줄) */
+.mhm-memo-same {
+	display: inline-flex; align-items: center; gap: 3px; margin-left: 0;
+	font-size: 11px; line-height: 1.2; color: var(--mhm-ink-3); cursor: pointer; white-space: nowrap;
+}
+.mhm-memo-same .mhm-memo-samechk { width: 13px; height: 13px; margin: 0; flex: 0 0 auto; accent-color: var(--mhm-accent); }
+.mhm-memo-same:has(.mhm-memo-samechk:checked) { color: var(--mhm-accent); font-weight: 700; }
 .mhm-root .mhm-memo-ta.mhm-memo-edit:disabled { opacity: .5; background: var(--mhm-surface-2); border-style: dashed; }
 
 .mhm-memo-opts { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; min-width: 0; }
@@ -556,8 +569,9 @@ body.mhj-dark .mhm-root,
 .mhm-root .mhm-note-act.is-del:hover { color: #c43d3d; }
 .mhm-root .mhm-note-act svg { display: block; flex: 0 0 auto; }
 @media (max-width: 1099px) {
-	.mhm-memo-notes-list { padding: 0 10px 12px; }
-	.mhm-root .mhm-note-body { max-height: 34vh; }
+	/* v1.3.1: 긴 노트도 최하단까지 스크롤해 보이게 — 아래 여백(스크롤 패딩)과 키보드 높이 기준 textarea 최대 높이 */
+	.mhm-memo-notes-list { padding: 0 10px calc(16px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: 16px; }
+	.mhm-root .mhm-note-body { max-height: min(34vh, 34dvh, calc(var(--mhm-memo-vv, 100dvh) * .42)); }
 }
 
 /* ---- 다른 레이아웃의 다크모드 !important 색 규칙 대비 ----

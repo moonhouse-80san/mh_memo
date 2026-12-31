@@ -29,6 +29,10 @@
  *   라이믹스 코어 애드온 캐시는 Context::get('mid') 가 이 addon 의 mid_list 에 있을 때만
  *   이 파일을 실행하므로, 관리자 화면(mid 가 빈 값)에서도 실행되도록 저장된 mid_list 에
  *   빈 값 표식('')이 함께 들어 있다(admin_setup.php 참고 — 게시판 대상 판정에는 영향 없음).
+ *   라이믹스 코어의 요청 필터가 설정 저장 POST 배열의 빈 문자열('')을 걸러 내므로, 설정 저장 요청
+ *   (procAddonAdminSetupAddon)이 들어오면 before_module_init 에서 shutdown 복구를 예약해 저장이
+ *   끝난 뒤 표식을 다시 넣고 캐시를 다시 만든다(admin_setup.php 참고; 대상이 빈 배열이면 '모든 페이지'라
+ *   표식을 넣지 않는다).
  */
 
 if (!defined('RX_VERSION') && !defined('__XE__'))
@@ -36,8 +40,35 @@ if (!defined('RX_VERSION') && !defined('__XE__'))
 	exit();
 }
 
+if (!isset($called_position))
+{
+	return;
+}
+
+if ($called_position === 'before_module_init')
+{
+	/* 이 애드온 설정을 저장하는 POST(procAddonAdminSetupAddon)가 들어오면, 저장이 끝난 뒤
+	 * mid_list 의 빈 값 표식('')을 다시 넣는 복구 작업을 예약한다(코어 요청 필터가 POST 배열의 '' 를 걷어 냄). */
+	if (isset($_SERVER['REQUEST_METHOD']) && strtoupper((string)$_SERVER['REQUEST_METHOD']) === 'POST'
+		&& class_exists('Context', false)
+		&& (string)Context::get('act') === 'procAddonAdminSetupAddon'
+		&& (string)Context::get('addon_name') === 'mh_memo')
+	{
+		require_once __DIR__ . '/admin_setup.php';
+		try
+		{
+			mhm_admin_schedule_marker_repair();
+		}
+		catch (Throwable $e)
+		{
+			/* 복구 예약 실패는 저장을 막지 않는다 */
+		}
+	}
+	return;
+}
+
 /* before_display_content 시점에서만 (모듈 실행이 끝나 문서·게시판 정보가 정해진 뒤) */
-if (!isset($called_position) || $called_position !== 'before_display_content')
+if ($called_position !== 'before_display_content')
 {
 	return;
 }
@@ -184,6 +215,7 @@ $mhm_auto_delete = !(isset($mhm_info->auto_delete_applied) && $mhm_info->auto_de
 $mhm_config = array(
 	'api' => Context::getRequestUri() . 'addons/mh_memo/api.php',
 	'srl' => $mhm_document_srl,
+	'mid' => $mhm_doc_mid,
 	'moduleSrl' => $mhm_doc_module_srl,
 	'admin' => $mhm_is_admin,
 	'canNotes' => $mhm_can_notes,
